@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Library" />
+  <meta name="theme-color" content="#f7f7f7" />
+  <title id="doc-title">Library</title>
+  <link id="doc-icon" rel="icon" href="https://od.lk/s/MzFfMTA4MjMzNjUxX1hKTXI2/IMG_3211.jpeg" />
+  <link id="apple-icon" rel="apple-touch-icon" href="https://od.lk/s/MzFfMTA4MjMzNjUxX1hKTXI2/IMG_3211.jpeg" />
+  <link id="app-manifest" rel="manifest" href="data:application/manifest+json,%7B%7D" />
+  <style>
+    :root {
+      --bg: #efeff4;
+      --card: #ffffff;
+      --text: #000000;
+      --muted: #6e6e73;
+      --hairline: #d1d1d6;
+      --accent: #007aff;
+      --danger: #ff3b30;
+      --bar: #f7f7f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .view {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column;
+      padding-bottom: 36px;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: 80px 1fr 80px;
+      align-items: center;
+      height: 48px;
+      padding: 0 12px;
+      background: rgba(247, 247, 247, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .topbar-title {
+      text-align: center;
+      font-weight: 600;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+    }
+
+    .icon-btn, .text-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 17px;
+      padding: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn:active, .text-btn:active {
+      opacity: 0.55;
+    }
+
+    .icon-btn.right {
+      justify-self: end;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .search-wrap {
+      padding: 8px 12px;
+      background: #c9c9ce;
+    }
+
+    .search-input {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 15px;
+      background: #ffffff;
+      outline: none;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .library-list {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .empty-state {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 24px;
+    }
+
+    .rom-row {
+      background: var(--card);
+      border-radius: 11px;
+      padding: 11px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--hairline);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      gap: 8px;
+    }
+
+    .rom-row:active {
+      background: #f9f9fb;
+    }
+
+    .rom-info {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .rom-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .rom-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .rom-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .core-select {
+      font-size: 12px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline);
+      background: var(--bar);
+      color: var(--text);
+    }
+
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      padding: 18px 16px 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .group {
+      background: var(--card);
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 16px;
+      background: var(--card);
+      gap: 12px;
+    }
+
+    .row:last-child {
+      border-bottom: none;
+    }
+
+    .row-value {
+      color: var(--muted);
+      font-size: 15px;
+      text-align: right;
+    }
+
+    .icon-preview {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--hairline);
+      background: #2c2c2e;
+      flex-shrink: 0;
+    }
+
+    .row-action {
+      color: var(--accent);
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      font-size: 16px;
+      padding: 0;
+    }
+
+    .row-danger {
+      color: var(--danger);
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      font-size: 16px;
+      padding: 0;
+    }
+
+    .settings-select {
+      font-size: 15px;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 4px 8px;
+      background: var(--bar);
+      color: var(--text);
+    }
+
+    .credits-note {
+      padding: 10px 16px 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 40;
+      padding: 10px;
+    }
+
+    .backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sheet-group {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 13px;
+      overflow: hidden;
+    }
+
+    .sheet-btn {
+      width: 100%;
+      padding: 15px;
+      font-size: 18px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--hairline);
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .sheet-btn:last-child {
+      border-bottom: none;
+    }
+
+    .sheet-cancel {
+      font-weight: 600;
+      border-radius: 13px;
+      background: #ffffff;
+      border: none;
+    }
+
+    #emulator-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+    }
+
+    #emulator-overlay.active {
+      display: flex;
+    }
+
+    #emu-exit-bar {
+      height: 42px;
+      background: #141416;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-size: 13px;
+      gap: 8px;
+    }
+
+    #emu-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .emu-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .emu-bar-btn {
+      background: #2c2c2e;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    #emu-frame-wrap {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    #emu-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LIBRARY VIEW -->
+  <section id="library-view" class="view active">
+    <header class="topbar">
+      <button id="open-settings" class="icon-btn" aria-label="Settings">&#9881;</button>
+      <div class="topbar-title">Library</div>
+      <button id="open-sheet" class="icon-btn right" aria-label="Add File">+</button>
+    </header>
+
+    <div class="search-wrap">
+      <input id="search-input" class="search-input" type="search" placeholder="Search" autocomplete="off" />
+    </div>
+
+    <div id="library-list" class="library-list">
+      <div class="empty-state">No files loaded yet. Tap + to upload from device storage.</div>
+    </div>
+  </section>
+
+  <!-- SETTINGS VIEW -->
+  <section id="settings-view" class="view">
+    <header class="topbar">
+      <button id="back-to-library" class="text-btn">&lt; Back</button>
+      <div class="topbar-title">Settings</div>
+      <div></div>
+    </header>
+
+    <div class="section-label">About</div>
+    <div class="group">
+      <div class="row"><span>App</span><span class="row-value">ArchivalVideoPlayer</span></div>
+      <div class="row"><span>Release</span><span class="row-value">1.0.0</span></div>
+      <div class="row">
+        <span>Home Screen Icon</span>
+        <img id="settings-icon-preview" class="icon-preview" src="https://od.lk/s/MzFfMTA4MjMzNjUxX1hKTXI2/IMG_3211.jpeg" alt="App Icon" />
+      </div>
+      <div class="row"><span>Library Items</span><span id="settings-game-count" class="row-value">0</span></div>
+    </div>
+
+    <div class="section-label">Tab Disguise (Cloak)</div>
+    <div class="group">
+      <div class="row">
+        <span>Tab Cloak</span>
+        <select id="cloak-select" class="settings-select">
+          <option value="none">Default (Library)</option>
+          <option value="avp">ArchivalVideoPlayer</option>
+          <option value="docs">Google Docs</option>
+          <option value="drive">Google Drive</option>
+          <option value="calc">Calculator</option>
+          <option value="classroom">Google Classroom</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-label">Touch Controls</div>
+    <div class="group">
+      <div class="row">
+        <span>Control Opacity</span>
+        <select id="opacity-select" class="settings-select">
+          <option value="0.8">80% (Default)</option>
+          <option value="0.5">50% (Subtle)</option>
+          <option value="1.0">100% (Solid)</option>
+          <option value="0">0% (Hidden / Controller)</option>
+        </select>
+      </div>
+      <div class="row">
+        <span>DS Screen Layout</span>
+        <select id="ds-layout-select" class="settings-select">
+          <option value="top-bottom">Top / Bottom</option>
+          <option value="left-right">Side by Side</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-label">Saves &amp; States Backup</div>
+    <div class="group">
+      <div class="row">
+        <button id="export-saves-btn" class="row-action">Export All Saves (.json)</button>
+      </div>
+      <div class="row">
+        <button id="import-saves-btn" class="row-action">Import Saves (.json)</button>
+      </div>
+    </div>
+
+    <div class="section-label">Credits (1.0)</div>
+    <div class="group">
+      <div class="row"><span>Creator</span><span class="row-value">user</span></div>
+      <div class="row"><span>Co-Conspirator</span><span class="row-value">Ruby</span></div>
+    </div>
+    <div class="credits-note">
+      ArchivalVideoPlayer 1.0 — built by user and Ruby. No extra names, no grand speeches.
+    </div>
+
+    <div class="section-label">Reset</div>
+    <div class="group">
+      <div class="row">
+        <button id="clear-library-btn" class="row-danger">Clear Library</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTION SHEET -->
+  <div id="sheet-backdrop" class="backdrop" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-group">
+        <button id="sheet-sources" class="sheet-btn">Sources</button>
+        <button id="sheet-upload" class="sheet-btn">Upload</button>
+      </div>
+      <button id="sheet-cancel" class="sheet-btn sheet-cancel">Cancel</button>
+    </div>
+  </div>
+
+  <!-- HIDDEN FILE INPUTS -->
+  <input id="rom-file-input" type="file" multiple hidden />
+  <input id="save-file-input" type="file" accept=".json" hidden />
+
+  <!-- EMULATOR OVERLAY -->
+  <div id="emulator-overlay">
+    <div id="emu-exit-bar">
+      <span id="emu-title">Running</span>
+      <div class="emu-bar-actions">
+        <button id="emu-backup-btn" class="emu-bar-btn">Backup Save</button>
+        <button id="emu-exit-btn" class="emu-bar-btn">Exit</button>
+      </div>
+    </div>
+    <div id="emu-frame-wrap"></div>
+  </div>
+
+  <script>
+    const ICON_DATA_URI = "https://od.lk/s/MzFfMTA4MjMzNjUxX1hKTXI2/IMG_3211.jpeg";
+
+    const EXT_TO_CORE = {
+      nds: "nds",
+      gba: "gba",
+      gb: "gb",
+      gbc: "gb",
+      sfc: "snes",
+      smc: "snes",
+      nes: "nes",
+      gen: "segaMD",
+      md: "segaMD",
+      smd: "segaMD",
+      sms: "segaMS",
+      gg: "segaGG",
+      zip: "arcade"
+    };
+
+    const CORE_OPTIONS = [
+      { value: "nds", label: "DS (nds)" },
+      { value: "gba", label: "GBA (gba)" },
+      { value: "gb", label: "GB/GBC (gb)" },
+      { value: "snes", label: "SNES (snes)" },
+      { value: "nes", label: "NES (nes)" },
+      { value: "segaMD", label: "Genesis (segaMD)" },
+      { value: "segaMS", label: "Master Sys (segaMS)" },
+      { value: "segaGG", label: "Game Gear (segaGG)" },
+      { value: "arcade", label: "CPS/Arcade (arcade)" }
+    ];
+
+    const CLOAK_PRESETS = {
+      none: {
+        title: "Library",
+        icon: ICON_DATA_URI
+      },
+      avp: {
+        title: "ArchivalVideoPlayer",
+        icon: ICON_DATA_URI
+      },
+      docs: {
+        title: "Untitled document - Google Docs",
+        icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='14' fill='%234285f4'/><rect x='25' y='30' width='50' height='8' fill='white'/><rect x='25' y='46' width='50' height='8' fill='white'/><rect x='25' y='62' width='35' height='8' fill='white'/></svg>"
+      },
+      drive: {
+        title: "My Drive - Google Drive",
+        icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,15 85,75 15,75' fill='%2334a853'/></svg>"
+      },
+      calc: {
+        title: "Calculator",
+        icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23ff9500'/></svg>"
+      },
+      classroom: {
+        title: "Home - Classroom",
+        icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%230f9d58'/></svg>"
+      }
+    };
+
+    const DB_NAME = "archivalvideoplayer_db";
+    const STORE_NAME = "roms";
+    const CDN_DATA_PATH = "https://cdn.emulatorjs.org/stable/data/";
+    const LOCAL_DATA_PATH = "./data/";
+
+    const libraryView = document.getElementById("library-view");
+    const settingsView = document.getElementById("settings-view");
+    const libraryList = document.getElementById("library-list");
+    const searchInput = document.getElementById("search-input");
+    const sheetBackdrop = document.getElementById("sheet-backdrop");
+    const fileInput = document.getElementById("rom-file-input");
+    const saveFileInput = document.getElementById("save-file-input");
+    const gameCountEl = document.getElementById("settings-game-count");
+    const settingsIconPreview = document.getElementById("settings-icon-preview");
+    const cloakSelect = document.getElementById("cloak-select");
+    const opacitySelect = document.getElementById("opacity-select");
+    const dsLayoutSelect = document.getElementById("ds-layout-select");
+    const emuOverlay = document.getElementById("emulator-overlay");
+    const emuTitle = document.getElementById("emu-title");
+    const emuFrameWrap = document.getElementById("emu-frame-wrap");
+
+    let cachedRoms = [];
+    let activeBlobUrl = null;
+
+    function guessIconMimeType(uri) {
+      if (uri.startsWith("data:image/png")) return "image/png";
+      if (uri.startsWith("data:image/jpeg") || /\.jpe?g(\?|$)/i.test(uri)) return "image/jpeg";
+      if (uri.startsWith("data:image/svg+xml") || /\.svg(\?|$)/i.test(uri)) return "image/svg+xml";
+      if (uri.startsWith("data:image/webp") || /\.webp(\?|$)/i.test(uri)) return "image/webp";
+      return "image/jpeg";
+    }
+
+    function configureWebAppIcon() {
+      document.getElementById("doc-icon").href = ICON_DATA_URI;
+      document.getElementById("apple-icon").href = ICON_DATA_URI;
+      if (settingsIconPreview) settingsIconPreview.src = ICON_DATA_URI;
+      const mimeType = guessIconMimeType(ICON_DATA_URI);
+      const manifest = {
+        name: "Library",
+        short_name: "Library",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#efeff4",
+        theme_color: "#f7f7f7",
+        icons: [
+          {
+            src: ICON_DATA_URI,
+            sizes: "512x512",
+            type: mimeType,
+            purpose: "any maskable"
+          }
+        ]
+      };
+      document.getElementById("app-manifest").href =
+        "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
+    }
+
+    function applyCloak(key) {
+      const preset = CLOAK_PRESETS[key] || CLOAK_PRESETS.none;
+      document.getElementById("doc-title").textContent = preset.title;
+      document.getElementById("doc-icon").href = preset.icon;
+      const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+      if (appleTitle) appleTitle.content = preset.title;
+      localStorage.setItem("avp_cloak", key);
+    }
+
+    function loadPreferences() {
+      configureWebAppIcon();
+      const savedCloak = localStorage.getItem("avp_cloak") || "none";
+      const savedOpacity = localStorage.getItem("avp_opacity") || "0.8";
+      const savedDsLayout = localStorage.getItem("avp_ds_layout") || "top-bottom";
+
+      cloakSelect.value = savedCloak;
+      opacitySelect.value = savedOpacity;
+      dsLayoutSelect.value = savedDsLayout;
+      applyCloak(savedCloak);
+    }
+
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "id", autoIncrement: true });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getAllRoms() {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function addRom(entry) {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const req = tx.objectStore(STORE_NAME).add(entry);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function updateRomCore(id, newCore) {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        const getReq = store.get(id);
+        getReq.onsuccess = () => {
+          const record = getReq.result;
+          if (!record) return resolve();
+          record.core = newCore;
+          const putReq = store.put(record);
+          putReq.onsuccess = () => resolve();
+          putReq.onerror = () => reject(putReq.error);
+        };
+        getReq.onerror = () => reject(getReq.error);
+      });
+    }
+
+    async function deleteRomById(id) {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const req = tx.objectStore(STORE_NAME).delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function clearAllRoms() {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const req = tx.objectStore(STORE_NAME).clear();
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function bufferToBase64(buf) {
+      const bytes = new Uint8Array(buf);
+      let binary = "";
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToBuffer(b64) {
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    async function exportEmulatorSaves() {
+      if (!indexedDB.databases) {
+        alert("Browser cannot list IndexedDB databases. Use the emulator's built-in save menu.");
+        return;
+      }
+
+      const dbs = await indexedDB.databases();
+      const saveDbs = dbs.filter(d => d.name && d.name !== DB_NAME);
+      const dump = {};
+
+      for (const info of saveDbs) {
+        const db = await new Promise((res, rej) => {
+          const r = indexedDB.open(info.name);
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => rej(r.error);
+        });
+
+        dump[info.name] = {};
+        for (const storeName of db.objectStoreNames) {
+          const entries = await new Promise(res => {
+            const tx = db.transaction(storeName, "readonly");
+            const store = tx.objectStore(storeName);
+            const items = [];
+            store.openCursor().onsuccess = e => {
+              const cursor = e.target.result;
+              if (cursor) {
+                let val = cursor.value;
+                if (val instanceof ArrayBuffer) {
+                  val = { __ab: bufferToBase64(val) };
+                } else if (ArrayBuffer.isView(val)) {
+                  val = { __u8: bufferToBase64(val.buffer) };
+                }
+                items.push({ key: cursor.key, value: val });
+                cursor.continue();
+              } else {
+                res(items);
+              }
+            };
+          });
+          dump[info.name][storeName] = entries;
+        }
+        db.close();
+      }
+
+      const blob = new Blob([JSON.stringify(dump)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `archivalvideoplayer-saves-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function importEmulatorSaves(file) {
+      const text = await file.text();
+      const dump = JSON.parse(text);
+
+      for (const [dbName, stores] of Object.entries(dump)) {
+        if (dbName === DB_NAME) continue;
+        const db = await new Promise((res, rej) => {
+          const r = indexedDB.open(dbName);
+          r.onupgradeneeded = () => {
+            const udb = r.result;
+            Object.keys(stores).forEach(s => {
+              if (!udb.objectStoreNames.contains(s)) udb.createObjectStore(s);
+            });
+          };
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => rej(r.error);
+        });
+
+        for (const [storeName, entries] of Object.entries(stores)) {
+          if (!db.objectStoreNames.contains(storeName)) continue;
+          await new Promise(res => {
+            const tx = db.transaction(storeName, "readwrite");
+            const store = tx.objectStore(storeName);
+            entries.forEach(({ key, value }) => {
+              let restored = value;
+              if (value && value.__ab) restored = base64ToBuffer(value.__ab);
+              if (value && value.__u8) restored = new Uint8Array(base64ToBuffer(value.__u8));
+              try {
+                store.put(restored, key);
+              } catch {
+                store.put(restored);
+              }
+            });
+            tx.oncomplete = () => res();
+          });
+        }
+        db.close();
+      }
+      alert("Saves imported.");
+    }
+
+    function detectCore(filename) {
+      const parts = filename.split(".");
+      if (parts.length < 2) return null;
+      const ext = parts.pop().toLowerCase();
+      return EXT_TO_CORE[ext] || null;
+    }
+
+    function promptCoreFallback(filename) {
+      const choice = prompt(
+        `Unknown extension for "${filename}". Enter a core code manually:\nnds, gba, gb, snes, nes, segaMD, segaMS, segaGG, arcade`
+      );
+      if (!choice) return null;
+      const clean = choice.trim();
+      return CORE_OPTIONS.some(c => c.value === clean) ? clean : null;
+    }
+
+    async function hasLocalData() {
+      try {
+        const res = await fetch(`${LOCAL_DATA_PATH}loader.js`, { method: "HEAD" });
+        return res.ok;
+      } catch {
+        return false;
+      }
+    }
+
+    function renderLibrary() {
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = cachedRoms.filter(item =>
+        item.name.toLowerCase().includes(query) ||
+        item.core.toLowerCase().includes(query)
+      );
+
+      gameCountEl.textContent = String(cachedRoms.length);
+
+      if (!filtered.length) {
+        libraryList.innerHTML = `<div class="empty-state">${
+          cachedRoms.length ? "No matching files found." : "No files loaded yet. Tap + to upload from device storage."
+        }</div>`;
+        return;
+      }
+
+      libraryList.innerHTML = "";
+      filtered.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "rom-row";
+
+        const info = document.createElement("div");
+        info.className = "rom-info";
+        info.innerHTML = `
+          <div class="rom-name">${item.name}</div>
+          <div class="rom-meta">Tap to launch</div>
+        `;
+        info.addEventListener("click", () => launchRom(item));
+
+        const actions = document.createElement("div");
+        actions.className = "rom-actions";
+
+        const select = document.createElement("select");
+        select.className = "core-select";
+        select.title = "Change core";
+        CORE_OPTIONS.forEach(opt => {
+          const o = document.createElement("option");
+          o.value = opt.value;
+          o.textContent = opt.label;
+          if (opt.value === item.core) o.selected = true;
+          select.appendChild(o);
+        });
+        select.addEventListener("change", async e => {
+          e.stopPropagation();
+          await updateRomCore(item.id, select.value);
+          cachedRoms = await getAllRoms();
+        });
+
+        const del = document.createElement("button");
+        del.className = "del-btn";
+        del.textContent = "Remove";
+        del.addEventListener("click", async e => {
+          e.stopPropagation();
+          await deleteRomById(item.id);
+          cachedRoms = await getAllRoms();
+          renderLibrary();
+        });
+
+        actions.appendChild(select);
+        actions.appendChild(del);
+
+        row.appendChild(info);
+        row.appendChild(actions);
+        libraryList.appendChild(row);
+      });
+    }
+
+    async function launchRom(item) {
+      closeEmulator();
+      activeBlobUrl = URL.createObjectURL(item.blob);
+
+      const useLocal = await hasLocalData();
+      const dataPath = useLocal ? LOCAL_DATA_PATH : CDN_DATA_PATH;
+      const controlOpacity = Number(opacitySelect.value);
+      const dsLayout = dsLayoutSelect.value;
+
+      emuTitle.textContent = item.name;
+      emuOverlay.classList.add("active");
+
+      const iframe = document.createElement("iframe");
+      iframe.setAttribute("allow", "autoplay; fullscreen; gamepad");
+      emuFrameWrap.innerHTML = "";
+      emuFrameWrap.appendChild(iframe);
+
+      const safeName = JSON.stringify(item.name);
+      const safeCore = JSON.stringify(item.core);
+      const safeUrl = JSON.stringify(activeBlobUrl);
+      const safePath = JSON.stringify(dataPath);
+
+      iframe.srcdoc = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <style>
+    html, body, #game { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+    .ejs_virtualGamepad_parent { opacity: ${controlOpacity} !important; }
+  </style>
+</head>
+<body>
+  <div id="game"></div>
+  <script>
+    window.EJS_player = "#game";
+    window.EJS_core = ${safeCore};
+    window.EJS_gameName = ${safeName};
+    window.EJS_gameUrl = ${safeUrl};
+    window.EJS_pathtodata = ${safePath};
+    window.EJS_startOnLoaded = true;
+    window.EJS_defaultOptions = {
+      "desmume_screens_layout": "${dsLayout}",
+      "melonds_screen_layout": "${dsLayout}"
+    };
+  <\/script>
+  <script src="${dataPath}loader.js"><\/script>
+</body>
+</html>`;
+    }
+
+    function closeEmulator() {
+      emuOverlay.classList.remove("active");
+      emuFrameWrap.innerHTML = "";
+      if (activeBlobUrl) {
+        URL.revokeObjectURL(activeBlobUrl);
+        activeBlobUrl = null;
+      }
+    }
+
+    document.getElementById("open-settings").addEventListener("click", () => {
+      libraryView.classList.remove("active");
+      settingsView.classList.add("active");
+    });
+
+    document.getElementById("back-to-library").addEventListener("click", () => {
+      settingsView.classList.remove("active");
+      libraryView.classList.add("active");
+    });
+
+    document.getElementById("open-sheet").addEventListener("click", () => {
+      sheetBackdrop.classList.add("open");
+    });
+
+    document.getElementById("sheet-cancel").addEventListener("click", () => {
+      sheetBackdrop.classList.remove("open");
+    });
+
+    sheetBackdrop.addEventListener("click", e => {
+      if (e.target === sheetBackdrop) sheetBackdrop.classList.remove("open");
+    });
+
+    document.getElementById("sheet-sources").addEventListener("click", () => {
+      sheetBackdrop.classList.remove("open");
+      alert("Sources: Pick ROM files directly from your device storage.");
+    });
+
+    document.getElementById("sheet-upload").addEventListener("click", () => {
+      sheetBackdrop.classList.remove("open");
+      fileInput.click();
+    });
+
+    fileInput.addEventListener("change", async e => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      for (const file of files) {
+        let core = detectCore(file.name);
+        if (!core) core = promptCoreFallback(file.name);
+        if (!core) continue;
+
+        await addRom({ name: file.name, core, blob: file });
+      }
+
+      fileInput.value = "";
+      cachedRoms = await getAllRoms();
+      renderLibrary();
+    });
+
+    cloakSelect.addEventListener("change", () => applyCloak(cloakSelect.value));
+    opacitySelect.addEventListener("change", () => localStorage.setItem("avp_opacity", opacitySelect.value));
+    dsLayoutSelect.addEventListener("change", () => localStorage.setItem("avp_ds_layout", dsLayoutSelect.value));
+
+    document.getElementById("export-saves-btn").addEventListener("click", exportEmulatorSaves);
+    document.getElementById("emu-backup-btn").addEventListener("click", exportEmulatorSaves);
+
+    document.getElementById("import-saves-btn").addEventListener("click", () => saveFileInput.click());
+    saveFileInput.addEventListener("change", async e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      await importEmulatorSaves(file);
+      saveFileInput.value = "";
+    });
+
+    document.getElementById("clear-library-btn").addEventListener("click", async () => {
+      await clearAllRoms();
+      cachedRoms = await getAllRoms();
+      renderLibrary();
+    });
+
+    document.getElementById("emu-exit-btn").addEventListener("click", closeEmulator);
+    searchInput.addEventListener("input", renderLibrary);
+
+    (async function init() {
+      loadPreferences();
+      cachedRoms = await getAllRoms();
+      renderLibrary();
+    })();
+  </script>
+</body>
+</html>
